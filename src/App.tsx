@@ -68,7 +68,11 @@ export function App() {
 
       return (
         <components.ErrorBoundary getResetHash={() => state.code}>
-          <components.FactoryCodeEditor compiler={compiler} theme={state.editorTheme} />
+          <components.FactoryCodeEditor
+            compiler={compiler}
+            theme={state.editorTheme}
+            showEfunDefinitions={state.options.showEfunDefinitions}
+          />
         </components.ErrorBoundary>
       );
     }
