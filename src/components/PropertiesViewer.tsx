@@ -173,7 +173,7 @@ function getForType(context: Context, node: Node, typeChecker: TypeChecker) {
 
   function getTypeToString() {
     try {
-      return typeChecker.typeToString(type as Type, node);
+      return typeChecker.writeType(type as Type, node);
     } catch (err) {
       return `[Problem getting type text: ${err}]`;
     }

@@ -28,5 +28,4 @@ jobs:
           deno task updateCompilerFiles
           deno task test
           deno task predeploy
-      # Deployment lives in deploy.yml, which builds against lpc-language-server's
-      # main branch. Two workflows publishing to Pages would fight each other.
+      # Deployment lives in deploy.yml.

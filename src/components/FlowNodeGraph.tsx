@@ -1,9 +1,8 @@
 import { instance as vizJsInstance, Viz } from "@viz-js/viz";
 import React from "react";
 
-import { FlowFlags, FlowNode } from "lpc/server/src/lpc/lpc.js";
 import { useAppContext } from "../AppContext.js";
-import { CompilerApi } from "../compiler/index.js";
+import { CompilerApi, FlowNode } from "../compiler/index.js";
 import { enumUtils } from "../utils/index.js";
 
 export interface FlowNodeGraphProps { 
@@ -15,7 +14,8 @@ function quoted(txt: string): string {
   return JSON.stringify(txt).slice(1, -1).replace("{", "\\{");
 }
 
-function getFlagText(api: CompilerApi, flags: FlowFlags) {
+function getFlagText(api: CompilerApi, flags: number) {
+  const { FlowFlags } = api;
   // These are optimizations, not semantic flags.
   flags = flags & ~(FlowFlags.Shared | FlowFlags.Referenced);
   switch (flags) {

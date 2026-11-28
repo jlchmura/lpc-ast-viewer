@@ -30,7 +30,7 @@ export function TreeViewer(props: TreeViewerProps) {
   }, [selectedNode]);
   return <div id="treeViewer">{renderNode(sourceFile, getChildrenFunction(mode, sourceFile, { api, showEfunDefinitions }))}</div>;
 
-  function renderNode(node: Node, getChildren: (node: Node) => Node[]): JSX.Element {
+  function renderNode(node: Node, getChildren: (node: Node) => readonly Node[]): JSX.Element {
     const children = getChildren(node);
     const className = "nodeText" + (node === selectedNode ? " selected" : "");
     const kindName = getSyntaxKindName(api, node.kind);
