@@ -12,7 +12,7 @@ export async function importCompilerApi(packageName: CompilerPackageNames) {
   // these explicit import statements are required to get webpack to include these modules
   switch (packageName) {
     case "lpc":
-      return await import("lpc/server/src/lpc/lpc.js");
+      return await import("lpc");
     default:
       return assertNever(
         packageName,

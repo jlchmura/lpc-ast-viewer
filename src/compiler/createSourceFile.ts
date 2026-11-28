@@ -119,7 +119,8 @@ export function createSourceFile(
       getParseableFiles: () => undefined,
     };
     const program = api.createProgram([filePath], options, compilerHost);
-    const typeChecker = program.getTypeChecker();
+    // `writeType` exists at runtime but is stripped from the published typings.
+    const typeChecker = program.getTypeChecker() as TypeChecker;
 
     return { typeChecker, program };
   }

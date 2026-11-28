@@ -3,10 +3,6 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # The build compiles against lpc-language-server's main branch, so rebuild daily
-  # to pick up language server changes even when this repo hasn't moved.
-  schedule:
-    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,19 +23,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # package.json depends on the language server as `file:../lpc-language-server`,
-      # so the two repos have to sit next to each other in the workspace.
-      - name: Checkout lpc-ast-viewer
-        uses: actions/checkout@v4
-        with:
-          path: lpc-ast-viewer
-
-      - name: Checkout lpc-language-server (main)
-        uses: actions/checkout@v4
-        with:
-          repository: jlchmura/lpc-language-server
-          ref: main
-          path: lpc-language-server
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
@@ -49,53 +33,32 @@ jobs:
         with:
           deno-version: v2.x
 
-      # The language server needs its own node_modules. npm hoists a linked
-      # dependency's packages into the *consumer's* tree, but the bundler resolves
-      # bare imports (vscode-uri, jsonc-parser, ...) from the file that contains
-      # them, walking up from lpc-language-server/ - which never reaches the sibling
-      # lpc-ast-viewer/node_modules.
-      #
-      # --ignore-scripts skips the postinstall that installs the vscode extension's
-      # client tree; the server tree is installed explicitly below because the
-      # compiler sources import vscode-languageserver from it.
-      - name: Install lpc-language-server
+      # The language server comes from npm as @lpc-lang/core (aliased to `lpc`),
+      # pinned by package-lock.json. Scripts are skipped so the postinstall runs
+      # explicitly below, after deno is available.
+      - name: Install packages
         run: npm ci --ignore-scripts --no-audit --no-fund
-        working-directory: lpc-language-server
-
-      - name: Install lpc-language-server/server
-        run: npm ci --ignore-scripts --no-audit --no-fund
-        working-directory: lpc-language-server/server
-
-      # `npm ci` can't be used here: this lockfile pins a snapshot of the language
-      # server's dependency list, and we deliberately build against whatever main
-      # currently declares.
-      - name: Install lpc-ast-viewer
-        working-directory: lpc-ast-viewer
-        run: npm install --ignore-scripts --no-audit --no-fund
 
       # Normally run by npm postinstall; skipped above along with everything else.
       - name: Patch allotment package exports
-        working-directory: lpc-ast-viewer
         run: deno run --allow-read=. --allow-write=. scripts/patchPackage.ts
 
-      # Regenerates src/resources/libFiles/lpc from the language server's efuns/,
-      # so the deployed viewer always ships main's efun definitions.
+      # Regenerates src/resources/libFiles/lpc from the package's efun headers,
+      # so the deployed viewer ships the efuns that match the compiler version.
       - name: Generate LPC lib files
-        working-directory: lpc-ast-viewer
         run: node scripts/copyLpcLibFiles.mjs
 
       - name: Build
-        working-directory: lpc-ast-viewer
         run: npx vite build
 
       # Belt and braces; the Pages artifact path doesn't run Jekyll, but this costs
       # nothing and keeps the output valid if the deploy ever moves to a branch.
       - name: Add .nojekyll
-        run: touch lpc-ast-viewer/dist/.nojekyll
+        run: touch dist/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: lpc-ast-viewer/dist
+          path: dist
 
   deploy:
     needs: build

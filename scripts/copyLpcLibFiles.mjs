@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..");
-const efunsRoot = path.resolve(repoRoot, "node_modules/lpc/efuns");
+const efunsRoot = path.resolve(repoRoot, "node_modules/lpc/src/efuns");
 const outDir = path.resolve(repoRoot, "src/resources/libFiles/lpc");
 
 /** @returns {string[]} paths relative to `efunsRoot` */
