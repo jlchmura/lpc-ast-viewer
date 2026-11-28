@@ -73,7 +73,7 @@ export class StateSaver {
 
   private verifyData(data: SavedState): data is SavedState {
     // better to have some schema transforms in the future, but for now it's simple
-    if (data.version !== 4) {
+    if (data.version !== 5) {
       return false;
     }
     if (

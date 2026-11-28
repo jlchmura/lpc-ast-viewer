@@ -29,10 +29,11 @@ function setup() {
 Deno.test("should get the default state when nothing set", () => {
   const { saver } = setup();
   expect(saver.get()).toEqual({
-    version: 4,
+    version: 5,
     treeMode: TreeMode.forEachChild,
     showFactoryCode: true,
     showInternals: false,
+    showEfunDefinitions: false,
     theme: Theme.OS,
   });
 });
@@ -46,10 +47,11 @@ Deno.test("should get the state over sessions", () => {
 
   const saver2 = new StateSaver(localStorage);
   expect(saver2.get()).toEqual({
-    version: 4,
+    version: 5,
     treeMode: TreeMode.getChildren,
     showFactoryCode: true,
     showInternals: false,
+    showEfunDefinitions: false,
     theme: Theme.OS,
   });
 });
@@ -63,10 +65,11 @@ Deno.test("should get the state that was set", () => {
   saver.set(state);
 
   expect(saver.get()).toEqual({
-    version: 4,
+    version: 5,
     treeMode: TreeMode.getChildren,
     showFactoryCode: false,
     showInternals: true,
+    showEfunDefinitions: false,
     theme: Theme.OS,
   });
 });
@@ -79,10 +82,11 @@ Deno.test("should work for every tree mode", () => {
     saver.set(state);
 
     expect(saver.get()).toEqual({
-      version: 4,
+      version: 5,
       treeMode,
       showFactoryCode: true,
       showInternals: false,
+      showEfunDefinitions: false,
       theme: Theme.OS,
     });
   }
@@ -96,10 +100,11 @@ Deno.test("should work for every theme", () => {
     saver.set(state);
 
     expect(saver.get()).toEqual({
-      version: 4,
+      version: 5,
       treeMode: TreeMode.forEachChild,
       showFactoryCode: true,
       showInternals: false,
+      showEfunDefinitions: false,
       theme,
     });
   }
@@ -116,10 +121,11 @@ Deno.test("should upgrade from version 1", () => {
   );
 
   expect(saver.get()).toEqual({
-    version: 4,
+    version: 5,
     treeMode: TreeMode.getChildren,
     showFactoryCode: true,
     showInternals: false,
+    showEfunDefinitions: false,
     theme: Theme.OS,
   });
 });
@@ -137,10 +143,11 @@ Deno.test("should upgrade from version 2", () => {
   );
 
   expect(saver.get()).toEqual({
-    version: 4,
+    version: 5,
     treeMode: TreeMode.getChildren,
     showFactoryCode: false,
     showInternals: false,
+    showEfunDefinitions: false,
     theme: Theme.OS,
   });
 });
@@ -158,10 +165,44 @@ Deno.test("should upgrade from version 3", () => {
   );
 
   expect(saver.get()).toEqual({
-    version: 4,
+    version: 5,
     treeMode: TreeMode.getChildren,
     showFactoryCode: false,
     showInternals: false,
+    showEfunDefinitions: false,
     theme: Theme.OS,
   });
+});
+
+Deno.test("should upgrade from version 4", () => {
+  const { saver, localStorage } = setup();
+  localStorage.setItem(
+    StateSaver._stateKey,
+    JSON.stringify({
+      version: 4,
+      treeMode: TreeMode.getChildren,
+      showFactoryCode: false,
+      showInternals: true,
+      theme: Theme.Dark,
+    }),
+  );
+
+  expect(saver.get()).toEqual({
+    version: 5,
+    treeMode: TreeMode.getChildren,
+    showFactoryCode: false,
+    showInternals: true,
+    showEfunDefinitions: false,
+    theme: Theme.Dark,
+  });
+});
+
+Deno.test("should persist showEfunDefinitions", () => {
+  const localStorage = getLocalStorage();
+  const saver1 = new StateSaver(localStorage);
+  const state = saver1.get();
+  state.showEfunDefinitions = true;
+  saver1.set(state);
+
+  expect(new StateSaver(localStorage).get().showEfunDefinitions).toEqual(true);
 });
