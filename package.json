@@ -33,7 +33,7 @@
     "@types/react-treeview": "^0.4.3",
     "@vitejs/plugin-react": "^4.2.1",
     "glob": "^10.3.10",
-    "lpc": "npm:@lpc-lang/core@^1.1.59",
+    "lpc": "npm:@lpc-lang/core@^1.1.60",
     "ts-factory-code-generator-generator": "^0.7.0",
     "typescript": "5.0.2",
     "vite": "^5.2.9",
